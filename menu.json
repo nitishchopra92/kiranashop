@@ -1,0 +1,30 @@
+{
+  "shop": "Meri Kirana Dukaan",
+  "version": 1,
+  "items": [
+    { "id": "cheeni", "name": "Cheeni (Sugar)", "aliases": ["cheeni", "chini", "sugar", "चीनी", "शक्कर", "shakkar"], "price": 45, "unit": "kg" },
+    { "id": "atta", "name": "Atta", "aliases": ["atta", "aata", "gehu atta", "wheat flour", "आटा", "गेहूं का आटा"], "price": 42, "unit": "kg" },
+    { "id": "chawal", "name": "Chawal (Rice)", "aliases": ["chawal", "rice", "चावल"], "price": 60, "unit": "kg" },
+    { "id": "toor-dal", "name": "Toor Dal", "aliases": ["toor dal", "arhar dal", "arhar", "tur dal", "तूर दाल", "अरहर दाल", "अरहर"], "price": 160, "unit": "kg" },
+    { "id": "moong-dal", "name": "Moong Dal", "aliases": ["moong dal", "moong", "मूंग दाल", "मूंग"], "price": 120, "unit": "kg" },
+    { "id": "chana-dal", "name": "Chana Dal", "aliases": ["chana dal", "chana", "चना दाल", "चना"], "price": 95, "unit": "kg" },
+    { "id": "besan", "name": "Besan", "aliases": ["besan", "बेसन"], "price": 90, "unit": "kg" },
+    { "id": "suji", "name": "Suji", "aliases": ["suji", "sooji", "semolina", "सूजी"], "price": 55, "unit": "kg" },
+    { "id": "poha", "name": "Poha", "aliases": ["poha", "पोहा"], "price": 60, "unit": "kg" },
+    { "id": "sarson-tel", "name": "Sarson Tel", "aliases": ["sarson tel", "sarson ka tel", "mustard oil", "सरसों तेल", "सरसों का तेल"], "price": 160, "unit": "litre" },
+    { "id": "refined-tel", "name": "Refined Tel", "aliases": ["tel", "refined", "refined tel", "oil", "refined oil", "तेल", "रिफाइंड"], "price": 135, "unit": "litre" },
+    { "id": "namak", "name": "Namak", "aliases": ["namak", "salt", "नमक"], "price": 28, "unit": "kg" },
+    { "id": "chai-patti", "name": "Chai Patti", "aliases": ["chai patti", "chaipatti", "chai", "tea", "चाय पत्ती", "चायपत्ती", "चाय"], "price": 420, "unit": "kg" },
+    { "id": "haldi", "name": "Haldi", "aliases": ["haldi", "turmeric", "हल्दी"], "price": 240, "unit": "kg" },
+    { "id": "maggi", "name": "Maggi", "aliases": ["maggi", "magi", "noodles", "मैगी", "नूडल्स"], "price": 14, "unit": "packet" },
+    { "id": "parle-g", "name": "Parle-G", "aliases": ["parle g", "parleg", "parle", "biscuit", "पार्ले जी", "पारले जी", "पार्ले", "बिस्कुट"], "price": 10, "unit": "packet" },
+    { "id": "sabun", "name": "Sabun", "aliases": ["sabun", "soap", "साबुन"], "price": 38, "unit": "piece" },
+    { "id": "surf", "name": "Surf / Detergent", "aliases": ["surf", "washing powder", "detergent", "सर्फ", "वाशिंग पाउडर"], "price": 120, "unit": "kg" },
+    { "id": "doodh", "name": "Doodh (Milk)", "aliases": ["doodh", "dudh", "milk", "दूध"], "price": 56, "unit": "litre" },
+    { "id": "ande", "name": "Ande (Egg)", "aliases": ["ande", "anda", "egg", "eggs", "अंडा", "अंडे"], "price": 7, "unit": "piece" },
+    { "id": "bread", "name": "Bread", "aliases": ["bread", "ब्रेड"], "price": 40, "unit": "packet" },
+    { "id": "aloo", "name": "Aloo", "aliases": ["aloo", "aalu", "alu", "potato", "आलू"], "price": 30, "unit": "kg" },
+    { "id": "pyaz", "name": "Pyaz", "aliases": ["pyaz", "pyaaz", "onion", "प्याज", "प्याज़"], "price": 35, "unit": "kg" },
+    { "id": "tamatar", "name": "Tamatar", "aliases": ["tamatar", "tomato", "टमाटर"], "price": 40, "unit": "kg" }
+  ]
+}

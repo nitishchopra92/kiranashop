@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kirana Bill</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1 id="shopName">Dukaan</h1>
+      <small id="todayInfo"></small>
+    </div>
+    <a class="btn ghost" href="menu.html">Menu badlo</a>
+  </header>
+
+  <main>
+    <section class="card voice">
+      <div class="row">
+        <button id="micBtn" class="mic" type="button">🎤 Bolo</button>
+        <select id="lang" aria-label="Bhasha">
+          <option value="hi-IN">Hindi</option>
+          <option value="en-IN">English</option>
+        </select>
+      </div>
+      <div id="heard" class="heard">Mic dabao aur bolo: "1 kilo cheeni, 2 Maggi, aadha kilo atta"</div>
+      <form id="typeForm" autocomplete="off">
+        <input id="typeInput" placeholder="ya yahan type karo: 1 kilo cheeni, 2 maggi">
+        <button type="submit">Add</button>
+      </form>
+      <div id="unknown" class="unknown"></div>
+    </section>
+
+    <section class="card">
+      <h2>Cart</h2>
+      <div id="cart"></div>
+      <div class="totalRow"><span>Total</span><strong id="total">₹0</strong></div>
+      <div class="actions">
+        <button id="clearBtn" type="button">Clear</button>
+        <button id="slipBtn" class="primary" type="button">Slip banao</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Menu se chuno</h2>
+      <input id="search" type="search" placeholder="Item dhundo...">
+      <div id="grid" class="grid"></div>
+    </section>
+  </main>
+
+  <div id="slipModal" class="modal hidden">
+    <div class="modal-card">
+      <div id="slip" class="slip"></div>
+      <div class="slip-actions no-print">
+        <input id="phone" type="tel" inputmode="numeric" placeholder="Customer ka WhatsApp number (optional)">
+        <div class="two">
+          <button id="printBtn" type="button">🖨️ Print</button>
+          <button id="waBtn" type="button">WhatsApp</button>
+        </div>
+        <button id="newBillBtn" class="primary" type="button">Naya bill</button>
+        <button id="backBtn" type="button">Wapas</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="parser.js"></script>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
