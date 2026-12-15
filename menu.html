@@ -2,81 +2,104 @@
 <html lang="hi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14613a">
   <title>Menu badlo</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="menu-page">
   <header class="top">
-    <div>
-      <h1>Menu badlo</h1>
-      <small id="status"></small>
+    <div class="top-inner">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        </span>
+        <div class="brand-text">
+          <h1>Menu badlo</h1>
+          <small id="status">&nbsp;</small>
+        </div>
+      </div>
+      <a class="btn ghost" href="index.html">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>Bill par jao</span>
+      </a>
     </div>
-    <a class="btn ghost" href="index.html">← Bill</a>
   </header>
 
-  <main>
-    <section class="card">
-      <h2>Dukaan ka naam</h2>
-      <input id="shopInput" placeholder="Dukaan ka naam">
-    </section>
+  <main class="layout menu-layout">
+    <div class="col-side">
+      <section class="card">
+        <div class="card-head"><h2>Dukaan ka naam</h2></div>
+        <input id="shopInput" placeholder="Dukaan ka naam" aria-label="Dukaan ka naam">
+        <p class="note">Ye naam bill slip ke upar chhapta hai.</p>
+      </section>
 
-    <section class="card">
-      <h2 id="formTitle">Naya item jodo</h2>
-      <form id="itemForm" class="form-grid" autocomplete="off">
-        <div class="full">
-          <label for="fName">Item ka naam</label>
-          <input id="fName" required placeholder="jaise: Cheeni">
-        </div>
-        <div>
-          <label for="fPrice">Rate (₹)</label>
-          <input id="fPrice" type="number" inputmode="decimal" step="any" min="0" required placeholder="45">
-        </div>
-        <div>
-          <label for="fUnit">Unit</label>
-          <select id="fUnit">
-            <option value="kg">kg</option>
-            <option value="litre">litre</option>
-            <option value="packet">packet</option>
-            <option value="piece">piece</option>
-            <option value="dozen">dozen</option>
-          </select>
-        </div>
-        <div class="full" id="halfBox">
-          <label for="fHalf">Aadha kg / aadha litre ka rate (₹) — khali chhodo to rate ka aadha lagega</label>
-          <input id="fHalf" type="number" inputmode="decimal" step="any" min="0" placeholder="jaise: 23">
-        </div>
-        <div class="full">
-          <label for="fAliases">Aur naam (comma se alag karo). Bolne wale alag naam bhi likho, Hindi me bhi.</label>
-          <input id="fAliases" placeholder="chini, sugar, चीनी">
-        </div>
-        <div class="full">
-          <button id="saveBtn" class="primary" type="submit">Item jodo</button>
-          <button id="cancelBtn" class="hidden" type="button">Edit cancel</button>
-        </div>
-      </form>
-    </section>
+      <section class="card form-card">
+        <div class="card-head"><h2 id="formTitle">Naya item jodo</h2></div>
+        <form id="itemForm" class="form-grid" autocomplete="off">
+          <div class="full">
+            <label class="field-label" for="fName">Item ka naam</label>
+            <input id="fName" required placeholder="jaise: Cheeni">
+          </div>
+          <div>
+            <label class="field-label" for="fPrice">Rate (₹)</label>
+            <input id="fPrice" type="number" inputmode="decimal" step="any" min="0" required placeholder="45">
+          </div>
+          <div>
+            <label class="field-label" for="fUnit">Unit</label>
+            <select id="fUnit">
+              <option value="kg">kg</option>
+              <option value="litre">litre</option>
+              <option value="packet">packet</option>
+              <option value="piece">piece</option>
+              <option value="dozen">dozen</option>
+            </select>
+          </div>
+          <div class="full" id="halfBox">
+            <label class="field-label" for="fHalf">Aadha kg / aadha litre ka rate (₹)</label>
+            <input id="fHalf" type="number" inputmode="decimal" step="any" min="0" placeholder="jaise: 23">
+            <p class="hint">Khali chhodo to rate ka aadha lagega.</p>
+          </div>
+          <div class="full">
+            <label class="field-label" for="fAliases">Aur naam (comma se alag karo)</label>
+            <input id="fAliases" placeholder="chini, sugar, चीनी">
+            <p class="hint">Grahak jo alag naam bolte hain woh likho, Hindi me bhi. Isse voice jaldi pehchanti hai.</p>
+          </div>
+          <div class="full form-actions">
+            <button id="saveBtn" class="primary" type="submit">Item jodo</button>
+            <button id="cancelBtn" class="hidden" type="button">Cancel</button>
+          </div>
+        </form>
+      </section>
+    </div>
 
-    <section class="card">
-      <h2>Items (<span id="count">0</span>)</h2>
-      <input id="search" type="search" placeholder="Item dhundo...">
-      <div id="list"></div>
-    </section>
+    <div class="col-main">
+      <section class="card">
+        <div class="card-head">
+          <h2>Items <span id="count" class="pill">0</span></h2>
+        </div>
+        <div class="search">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="search" placeholder="Item dhundo..." aria-label="Item dhundo">
+        </div>
+        <div id="list" class="item-list"></div>
+      </section>
 
-    <section class="card">
-      <h2>Backup aur code me daalna</h2>
-      <p class="note">Yahan ke badlav is phone/browser me save hote hain. Project ke <b>menu.json</b> me hamesha ke liye
-        daalna ho to "menu.json download" dabao aur purani menu.json file ko is nayi file se badal do.</p>
-      <div class="footer-actions">
-        <button id="dlBtn" type="button" class="primary">menu.json download</button>
-        <button id="importBtn" type="button">Import</button>
-        <button id="resetBtn" type="button" class="danger">Reset (menu.json se)</button>
-      </div>
-      <input id="importFile" type="file" accept="application/json,.json" class="hidden">
-    </section>
+      <section class="card">
+        <div class="card-head"><h2>Backup aur menu.json</h2></div>
+        <p class="note">Yahan ke badlav sirf is phone/browser me save hote hain. Hamesha ke liye project ki
+          <b>menu.json</b> me daalna ho to "menu.json download" dabao aur purani file ko isse badal do.</p>
+        <div class="footer-actions">
+          <button id="dlBtn" type="button" class="primary">menu.json download</button>
+          <button id="importBtn" type="button">Import karo</button>
+          <button id="resetBtn" type="button" class="danger">Reset (menu.json se)</button>
+        </div>
+        <input id="importFile" type="file" accept="application/json,.json" class="hidden">
+      </section>
+    </div>
   </main>
 
-  <div id="toast" class="toast hidden"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="parser.js"></script>
   <script src="store.js"></script>

@@ -2,69 +2,102 @@
 <html lang="hi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14613a">
   <title>Kirana Bill</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="bill-page">
   <header class="top">
-    <div>
-      <h1 id="shopName">Dukaan</h1>
-      <small id="todayInfo"></small>
+    <div class="top-inner">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>
+        </span>
+        <div class="brand-text">
+          <h1 id="shopName">Dukaan</h1>
+          <small id="todayInfo">&nbsp;</small>
+        </div>
+      </div>
+      <a class="btn ghost" href="menu.html">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span>Menu badlo</span>
+      </a>
     </div>
-    <a class="btn ghost" href="menu.html">Menu badlo</a>
   </header>
 
-  <main>
-    <section class="card voice">
-      <div class="row">
+  <main class="layout bill-layout">
+    <div class="col-main">
+      <section class="card voice">
+        <div class="card-head">
+          <h2>Bolkar item jodo</h2>
+          <select id="lang" aria-label="Bhasha">
+            <option value="hi-IN">हिंदी</option>
+            <option value="en-IN">English</option>
+          </select>
+        </div>
         <button id="micBtn" class="mic" type="button">🎤 Bolo</button>
-        <select id="lang" aria-label="Bhasha">
-          <option value="hi-IN">Hindi</option>
-          <option value="en-IN">English</option>
-        </select>
-      </div>
-      <div id="heard" class="heard">Mic dabao aur bolo: "1 kilo cheeni, 2 Maggi, aadha kilo atta"</div>
-      <form id="typeForm" autocomplete="off">
-        <input id="typeInput" placeholder="ya yahan type karo: 1 kilo cheeni, 2 maggi">
-        <button type="submit">Add</button>
-      </form>
-      <div id="unknown" class="unknown"></div>
-    </section>
+        <div id="heard" class="heard">Mic dabao aur bolo: "1 kilo cheeni, 2 Maggi, aadha kilo atta"</div>
+        <form id="typeForm" class="type-form" autocomplete="off">
+          <input id="typeInput" placeholder="Ya likho: 1 kilo cheeni, 2 maggi" aria-label="Item type karo">
+          <button type="submit" class="primary">Jodo</button>
+        </form>
+        <div id="unknown" class="unknown"></div>
+      </section>
 
-    <section class="card">
-      <h2>Cart</h2>
-      <div id="cart"></div>
-      <div class="totalRow"><span>Total</span><strong id="total">₹0</strong></div>
-      <div class="actions">
-        <button id="clearBtn" type="button">Clear</button>
-        <button id="slipBtn" class="primary" type="button">Slip banao</button>
-      </div>
-    </section>
+      <section class="card">
+        <div class="card-head">
+          <h2>Menu se chuno</h2>
+        </div>
+        <div class="search">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="search" placeholder="Item dhundo..." aria-label="Item dhundo">
+        </div>
+        <div id="grid" class="grid"></div>
+      </section>
+    </div>
 
-    <section class="card">
-      <h2>Menu se chuno</h2>
-      <input id="search" type="search" placeholder="Item dhundo...">
-      <div id="grid" class="grid"></div>
-    </section>
+    <aside class="col-side">
+      <section class="card cart-card" id="cartPanel">
+        <div class="card-head">
+          <h2>Cart <span id="cartCount" class="pill">0</span></h2>
+          <button id="clearBtn" type="button" class="link-btn">Sab hatao</button>
+        </div>
+        <div id="cart" class="cart"></div>
+        <div class="cart-foot">
+          <div class="totalRow"><span>Kul total</span><strong id="total">₹0</strong></div>
+          <button id="slipBtn" class="primary big" type="button">Slip banao</button>
+        </div>
+      </section>
+    </aside>
   </main>
 
-  <div id="slipModal" class="modal hidden">
+  <!-- mobile: total hamesha neeche dikhe -->
+  <div class="bottom-bar" id="bottomBar">
+    <button type="button" id="barInfo" class="bar-info" aria-label="Cart dekho">
+      <small id="barCount">0 item</small>
+      <strong id="barTotal">₹0</strong>
+    </button>
+    <button id="barSlipBtn" class="primary" type="button">Slip banao</button>
+  </div>
+
+  <div id="slipModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Bill slip">
     <div class="modal-card">
-      <div id="slip" class="slip"></div>
+      <div class="paper"><div id="slip" class="slip"></div></div>
       <div class="slip-actions no-print">
-        <input id="phone" type="tel" inputmode="numeric" placeholder="Customer ka WhatsApp number (optional)">
+        <label class="field-label" for="phone">Customer ka WhatsApp number (optional)</label>
+        <input id="phone" type="tel" inputmode="numeric" placeholder="98xxxxxxxx">
         <div class="two">
           <button id="printBtn" type="button">🖨️ Print</button>
-          <button id="waBtn" type="button">WhatsApp</button>
+          <button id="waBtn" type="button" class="wa">WhatsApp bhejo</button>
         </div>
-        <button id="newBillBtn" class="primary" type="button">Naya bill</button>
-        <button id="backBtn" type="button">Wapas</button>
+        <button id="newBillBtn" class="primary big" type="button">Naya bill</button>
+        <button id="backBtn" type="button" class="link-btn center">← Wapas cart par</button>
       </div>
     </div>
   </div>
 
-  <div id="toast" class="toast hidden"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="parser.js"></script>
   <script src="store.js"></script>

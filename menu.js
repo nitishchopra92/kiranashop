@@ -36,12 +36,14 @@
     });
     $('#count').textContent = menu.items.length;
     $('#list').innerHTML = items.map(function (it) {
-      return '<div class="list-item" data-id="' + esc(it.id) + '">' +
+      return '<div class="list-item' + (it.id === editingId ? ' editing' : '') + '" data-id="' + esc(it.id) + '">' +
         '<div class="info"><b>' + esc(it.name) + '</b><small>' + esc(it.aliases.join(', ') || 'koi aur naam nahi') + '</small></div>' +
-        '<div class="price">₹' + num(it.price) + ' / ' + esc(it.unit) +
-          (it.halfPrice != null ? '<br><small>½: ₹' + num(it.halfPrice) + '</small>' : '') + '</div>' +
-        '<button type="button" data-act="edit">Edit</button>' +
-        '<button type="button" class="danger" data-act="del">Delete</button></div>';
+        '<div class="price">₹' + num(it.price) + '<span> / ' + esc(it.unit) + '</span>' +
+          (it.halfPrice != null ? '<small>½ ' + (it.unit === 'litre' ? 'L' : 'kg') + ': ₹' + num(it.halfPrice) + '</small>' : '') + '</div>' +
+        '<div class="row-actions">' +
+          '<button type="button" data-act="edit">Edit</button>' +
+          '<button type="button" class="danger" data-act="del">Delete</button>' +
+        '</div></div>';
     }).join('') || '<p class="note">Koi item nahi mila.</p>';
   }
 
@@ -52,6 +54,7 @@
     $('#saveBtn').textContent = 'Item jodo';
     $('#cancelBtn').classList.add('hidden');
     toggleHalf();
+    if (menu) render();
   }
   function toggleHalf() {
     var u = $('#fUnit').value;
@@ -106,7 +109,9 @@
       $('#formTitle').textContent = 'Item edit karo';
       $('#saveBtn').textContent = 'Save karo';
       $('#cancelBtn').classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+      $('#itemForm').closest('.card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('#fName').focus({ preventScroll: true });
     }
   }
 

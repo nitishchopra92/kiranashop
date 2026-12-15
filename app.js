@@ -22,6 +22,12 @@
   function unitLabel(unit) { return unit === 'litre' ? 'litre' : unit; }
   function stepFor(unit) { return unit === 'kg' || unit === 'litre' ? 0.25 : 1; }
 
+  var ICON_X = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  var ICON_MIC = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  var ICON_STOP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+  var MIC_IDLE = ICON_MIC + '<span>Dabao aur bolo</span>';
+  var MIC_ON = ICON_STOP + '<span>Sun raha hoon… (rokne ke liye dabao)</span>';
+
   var menu = null;
   var cart = Store.loadCart();      // [{id, qty, check}]
   var rec = null, listening = false;
@@ -54,7 +60,7 @@
   function renderCart() {
     var box = $('#cart');
     if (!cart.length) {
-      box.innerHTML = '<div class="empty">Cart khali hai. Bolo ya neeche se item chuno.</div>';
+      box.innerHTML = '<div class="empty"><b>Cart khali hai</b>Mic dabake bolo, ya menu se item chuno.</div>';
     } else {
       box.innerHTML = cart.map(function (l, idx) {
         var it = byId(l.id);
@@ -63,17 +69,25 @@
           '<small>' + rateText(it) + '</small></div>' +
           '<div class="amt">' + money(lineAmount(l)) + '</div>' +
           '<div class="ctl">' +
-            '<button type="button" data-act="minus">−</button>' +
-            '<input type="number" inputmode="decimal" step="any" min="0" value="' + trimQ(l.qty) + '" data-act="qty">' +
+            '<div class="stepper">' +
+              '<button type="button" data-act="minus" aria-label="kam karo">−</button>' +
+              '<input type="number" inputmode="decimal" step="any" min="0" value="' + trimQ(l.qty) + '" data-act="qty" aria-label="quantity">' +
+              '<button type="button" data-act="plus" aria-label="badhao">+</button>' +
+            '</div>' +
             '<span class="u">' + unitLabel(it.unit) + '</span>' +
-            '<button type="button" data-act="plus">+</button>' +
-            '<button type="button" class="danger rm" data-act="rm">✕</button>' +
+            '<button type="button" class="rm" data-act="rm" aria-label="hatao">' + ICON_X + '</button>' +
           '</div></div>';
       }).join('');
     }
-    $('#total').textContent = money(cartTotal());
+    var tot = money(cartTotal());
+    $('#total').textContent = tot;
+    $('#barTotal').textContent = tot;
+    $('#cartCount').textContent = cart.length;
+    $('#barCount').textContent = cart.length + (cart.length === 1 ? ' item' : ' items');
     $('#slipBtn').disabled = !cart.length;
+    $('#barSlipBtn').disabled = !cart.length;
     $('#clearBtn').disabled = !cart.length;
+    document.body.classList.toggle('has-cart', cart.length > 0);
   }
 
   function cartClick(e) {
@@ -118,6 +132,7 @@
   function setupSpeech() {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     var mic = $('#micBtn');
+    mic.innerHTML = MIC_IDLE;
     if (!SR) {
       mic.disabled = true;
       $('#heard').textContent = 'Is browser me voice nahi chalta. Chrome use karo, ya neeche type karo.';
@@ -139,11 +154,11 @@
     rec.maxAlternatives = 1;
     rec.onstart = function () {
       listening = true; pending = ''; handled = false; lastError = '';
-      mic.classList.add('on'); mic.textContent = '⏹ Sun raha hoon...';
+      mic.classList.add('on'); mic.innerHTML = MIC_ON;
       $('#heard').textContent = 'Bolo... (jaise: 1 kilo cheeni, 2 Maggi)';
     };
     rec.onend = function () {
-      listening = false; mic.classList.remove('on'); mic.textContent = '🎤 Bolo';
+      listening = false; mic.classList.remove('on'); mic.innerHTML = MIC_IDLE;
       // Kai Android phones par aakhri result "final" mark hue bina hi mic band ho jata hai:
       // jo suna tha woh phir bhi add karo.
       if (!handled && pending.trim()) { handled = true; handleText(pending.trim()); }
@@ -192,9 +207,20 @@
       if (!q) return true;
       return [it.name].concat(it.aliases).some(function (n) { return Parser.norm(n).indexOf(q) > -1; });
     });
+    var UNIT_SHORT = { kg: 'kg', litre: 'L', packet: 'pkt', piece: 'pc', dozen: 'dozen' };
     $('#grid').innerHTML = items.map(function (it) {
-      return '<button type="button" data-id="' + esc(it.id) + '">' + esc(it.name) +
-        '<small>' + rateText(it) + '</small></button>';
+      var u = UNIT_SHORT[it.unit] || it.unit;
+      var btns;
+      if (it.unit === 'kg' || it.unit === 'litre') {
+        // kg / litre wale items: aadha aur ek, dono ke alag button
+        var half = it.halfPrice != null ? it.halfPrice : Math.round(it.price * 50) / 100;
+        btns = '<button type="button" data-id="' + esc(it.id) + '" data-qty="0.5"><b>½ ' + u + '</b><small>' + money(half) + '</small></button>' +
+          '<button type="button" data-id="' + esc(it.id) + '" data-qty="1"><b>1 ' + u + '</b><small>' + money(it.price) + '</small></button>';
+      } else {
+        btns = '<button type="button" class="one" data-id="' + esc(it.id) + '" data-qty="1"><b>+ 1 ' + u + '</b><small>' + money(it.price) + '</small></button>';
+      }
+      return '<div class="tile"><div class="tname" title="' + esc(it.name) + '">' + esc(it.name) + '</div>' +
+        '<div class="qbtns">' + btns + '</div></div>';
     }).join('') || '<div class="empty">Koi item nahi mila.</div>';
   }
 
@@ -245,12 +271,13 @@
     currentBill = buildBill();
     $('#slip').innerHTML = slipHtml(currentBill);
     $('#slipModal').classList.remove('hidden');
+    document.body.classList.add('modal-open');
   }
-  function closeSlip() { $('#slipModal').classList.add('hidden'); }
+  function closeSlip() { $('#slipModal').classList.add('hidden'); document.body.classList.remove('modal-open'); }
 
   function showToday() {
     var t = Store.today();
-    $('#todayInfo').textContent = 'Aaj: ' + t.count + ' bill, ' + money(t.total);
+    $('#todayInfo').textContent = 'Aaj ' + t.count + ' bill · ' + money(t.total);
   }
 
   // ---------- init ----------
@@ -259,7 +286,10 @@
     $('#cart').addEventListener('change', cartChange);
     $('#grid').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-id]'); if (!b) return;
-      addToCart(b.dataset.id, 1, false);
+      var q = parseFloat(b.dataset.qty) || 1;
+      var it = byId(b.dataset.id);
+      addToCart(b.dataset.id, q, false);
+      toast(fmtQty(q, it.unit) + ' ' + it.name + ' add hua');
     });
     $('#search').addEventListener('input', renderGrid);
     $('#typeForm').addEventListener('submit', function (e) {
@@ -274,6 +304,14 @@
       if (confirm('Cart khali kar du?')) { cart = []; persist(); renderCart(); $('#unknown').innerHTML = ''; }
     });
     $('#slipBtn').addEventListener('click', openSlip);
+    $('#barSlipBtn').addEventListener('click', openSlip);
+    $('#barInfo').addEventListener('click', function () {
+      $('#cartPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $('#slipModal').addEventListener('click', function (e) { if (e.target === this) closeSlip(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !$('#slipModal').classList.contains('hidden')) closeSlip();
+    });
     $('#backBtn').addEventListener('click', closeSlip);
     $('#printBtn').addEventListener('click', function () { ensureSaved(); window.print(); });
     $('#waBtn').addEventListener('click', function () {
