@@ -36,8 +36,21 @@
         price: Number(i.price),
         unit: UNITS.indexOf(i.unit) > -1 ? i.unit : 'kg'
       });
+      var it = items[items.length - 1];
+      var hp = Number(i.halfPrice);
+      // aadha kilo / aadha litre ka alag rate (optional); sirf kg aur litre wale items me
+      if (i.halfPrice !== '' && i.halfPrice != null && hp >= 0 && (it.unit === 'kg' || it.unit === 'litre')) it.halfPrice = hp;
     });
     return { shop: m.shop ? String(m.shop) : 'Meri Dukaan', version: m.version || 1, items: items };
+  }
+
+  function round2(n) { return Math.round(n * 100) / 100; }
+  // 0.5, 1.5, 2.5 ... par aadhe ka alag rate lagta hai: 1.5 kg = 1 x rate + aadha rate
+  function priceFor(item, qty) {
+    if (item.halfPrice == null) return round2(item.price * qty);
+    var whole = Math.floor(qty + 1e-9), rest = Math.round((qty - whole) * 1000) / 1000;
+    if (rest === 0.5) return round2(whole * item.price + item.halfPrice);
+    return round2(item.price * qty);
   }
 
   function fetchDefault() {
@@ -84,7 +97,7 @@
   function saveCart(c) { set(CART_KEY, JSON.stringify(c)); }
 
   root.Store = {
-    UNITS: UNITS, makeId: makeId, validate: validate,
+    UNITS: UNITS, makeId: makeId, validate: validate, priceFor: priceFor,
     loadMenu: loadMenu, saveMenu: saveMenu, resetMenu: resetMenu, isEdited: isEdited,
     nextBillNo: nextBillNo, saveBill: saveBill, today: today,
     loadCart: loadCart, saveCart: saveCart

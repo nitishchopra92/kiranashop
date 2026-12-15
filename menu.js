@@ -38,7 +38,8 @@
     $('#list').innerHTML = items.map(function (it) {
       return '<div class="list-item" data-id="' + esc(it.id) + '">' +
         '<div class="info"><b>' + esc(it.name) + '</b><small>' + esc(it.aliases.join(', ') || 'koi aur naam nahi') + '</small></div>' +
-        '<div class="price">₹' + num(it.price) + ' / ' + esc(it.unit) + '</div>' +
+        '<div class="price">₹' + num(it.price) + ' / ' + esc(it.unit) +
+          (it.halfPrice != null ? '<br><small>½: ₹' + num(it.halfPrice) + '</small>' : '') + '</div>' +
         '<button type="button" data-act="edit">Edit</button>' +
         '<button type="button" class="danger" data-act="del">Delete</button></div>';
     }).join('') || '<p class="note">Koi item nahi mila.</p>';
@@ -50,6 +51,17 @@
     $('#formTitle').textContent = 'Naya item jodo';
     $('#saveBtn').textContent = 'Item jodo';
     $('#cancelBtn').classList.add('hidden');
+    toggleHalf();
+  }
+  function toggleHalf() {
+    var u = $('#fUnit').value;
+    $('#halfBox').classList.toggle('hidden', u !== 'kg' && u !== 'litre');
+  }
+  function readHalf(unit) {
+    var v = $('#fHalf').value.trim();
+    if (v === '' || (unit !== 'kg' && unit !== 'litre')) return null;
+    var n = parseFloat(v);
+    return n >= 0 ? n : null;
   }
 
   function submitItem(e) {
@@ -62,11 +74,14 @@
     if (editingId) {
       var it = menu.items.filter(function (x) { return x.id === editingId; })[0];
       it.name = name; it.price = price; it.unit = unit; it.aliases = aliases;
+      var h = readHalf(unit); if (h === null) delete it.halfPrice; else it.halfPrice = h;
       toast('Item badal diya');
     } else {
       var dup = menu.items.some(function (x) { return Parser.norm(x.name) === Parser.norm(name); });
       if (dup && !confirm('Is naam ka item pehle se hai. Phir bhi jodna hai?')) return;
-      menu.items.push({ id: Store.makeId(name), name: name, aliases: aliases, price: price, unit: unit });
+      var item = { id: Store.makeId(name), name: name, aliases: aliases, price: price, unit: unit };
+      var nh = readHalf(unit); if (nh !== null) item.halfPrice = nh;
+      menu.items.push(item);
       toast('Item jod diya');
     }
     save(); resetForm(); render();
@@ -86,6 +101,8 @@
       editingId = id;
       $('#fName').value = it.name; $('#fPrice').value = it.price; $('#fUnit').value = it.unit;
       $('#fAliases').value = it.aliases.join(', ');
+      $('#fHalf').value = it.halfPrice != null ? it.halfPrice : '';
+      toggleHalf();
       $('#formTitle').textContent = 'Item edit karo';
       $('#saveBtn').textContent = 'Save karo';
       $('#cancelBtn').classList.remove('hidden');
@@ -128,6 +145,8 @@
     $('#shopInput').value = menu.shop;
     $('#itemForm').addEventListener('submit', submitItem);
     $('#cancelBtn').addEventListener('click', resetForm);
+    $('#fUnit').addEventListener('change', toggleHalf);
+    toggleHalf();
     $('#list').addEventListener('click', listClick);
     $('#search').addEventListener('input', render);
     $('#shopInput').addEventListener('change', function () {

@@ -28,7 +28,11 @@
   var currentBill = null;
 
   function byId(id) { return menu.items.filter(function (i) { return i.id === id; })[0]; }
-  function lineAmount(l) { return Math.round(byId(l.id).price * l.qty * 100) / 100; }
+  function lineAmount(l) { return Store.priceFor(byId(l.id), l.qty); }
+  function halfLabel(it) { return it.unit === 'litre' ? '½ L' : '½ kg'; }
+  function rateText(it) {
+    return money(it.price) + ' / ' + unitLabel(it.unit) + (it.halfPrice != null ? ' · ' + halfLabel(it) + ' ' + money(it.halfPrice) : '');
+  }
   function cartTotal() { return cart.reduce(function (s, l) { return s + lineAmount(l); }, 0); }
   function persist() { Store.saveCart(cart); }
 
@@ -56,7 +60,7 @@
         var it = byId(l.id);
         return '<div class="line' + (l.check ? ' check' : '') + '" data-i="' + idx + '">' +
           '<div class="nm">' + esc(it.name) + (l.check ? '<span class="badge">check karo</span>' : '') +
-          '<small>' + money(it.price) + ' / ' + unitLabel(it.unit) + '</small></div>' +
+          '<small>' + rateText(it) + '</small></div>' +
           '<div class="amt">' + money(lineAmount(l)) + '</div>' +
           '<div class="ctl">' +
             '<button type="button" data-act="minus">−</button>' +
@@ -190,7 +194,7 @@
     });
     $('#grid').innerHTML = items.map(function (it) {
       return '<button type="button" data-id="' + esc(it.id) + '">' + esc(it.name) +
-        '<small>' + money(it.price) + ' / ' + unitLabel(it.unit) + '</small></button>';
+        '<small>' + rateText(it) + '</small></button>';
     }).join('') || '<div class="empty">Koi item nahi mila.</div>';
   }
 
@@ -198,15 +202,23 @@
   function buildBill() {
     var lines = cart.map(function (l) {
       var it = byId(l.id);
-      return { name: it.name, qty: l.qty, unit: it.unit, rate: it.price, amount: lineAmount(l) };
+      var amt = lineAmount(l);
+      // aadhe ka rate laga ho to slip par "x rate" ki jagah woh likho, warna hisaab galat dikhega
+      var halfUsed = it.halfPrice != null && Math.abs(amt - Math.round(it.price * l.qty * 100) / 100) > 0.001;
+      return { name: it.name, qty: l.qty, unit: it.unit, rate: it.price, half: halfUsed ? it.halfPrice : null, amount: amt };
     });
     return { no: Store.nextBillNo(), ts: Date.now(), shop: menu.shop, lines: lines, total: Math.round(cartTotal() * 100) / 100, saved: false };
+  }
+
+  function slipRate(l) {
+    var h = l.unit === 'litre' ? '½ L' : '½ kg';
+    return l.half != null ? '(' + money(l.rate) + ', ' + h + ' ' + money(l.half) + ')' : 'x ' + money(l.rate);
   }
 
   function slipHtml(b) {
     var d = new Date(b.ts).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
     var rows = b.lines.map(function (l) {
-      return '<tr><td>' + esc(l.name) + '<br><small>' + esc(fmtQty(l.qty, l.unit)) + ' x ' + money(l.rate) + '</small></td>' +
+      return '<tr><td>' + esc(l.name) + '<br><small>' + esc(fmtQty(l.qty, l.unit)) + ' ' + esc(slipRate(l)) + '</small></td>' +
         '<td>' + money(l.amount) + '</td></tr>';
     }).join('');
     return '<h3>' + esc(b.shop) + '</h3><div class="meta">Bill #' + b.no + ' &middot; ' + esc(d) + '</div>' +
@@ -219,7 +231,7 @@
   function slipText(b) {
     var d = new Date(b.ts).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
     var out = ['*' + b.shop + '*', 'Bill #' + b.no + ' | ' + d, '------------------'];
-    b.lines.forEach(function (l) { out.push(l.name + ' - ' + fmtQty(l.qty, l.unit) + ' x ' + money(l.rate) + ' = ' + money(l.amount)); });
+    b.lines.forEach(function (l) { out.push(l.name + ' - ' + fmtQty(l.qty, l.unit) + ' ' + slipRate(l) + ' = ' + money(l.amount)); });
     out.push('------------------', '*Total: ' + money(b.total) + '*', 'Dhanyavaad!');
     return out.join('\n');
   }

@@ -170,12 +170,17 @@
     return best;
   }
 
+  // aliases get the same filler words dropped as spoken text ("chane ka atta" -> "chane atta")
+  function aliasNorm(n) {
+    return norm(n).split(' ').filter(function (t) { return !(t in FILL); }).join(' ');
+  }
+
   function matchItem(nameText, items) {
     var ranked = items.map(function (it) {
       var names = [it.name].concat(it.aliases || []);
       var best = 0;
       names.forEach(function (n) {
-        var nn = norm(n);
+        var nn = aliasNorm(n);
         if (nn) best = Math.max(best, score(nameText, nn));
       });
       return { item: it, score: best };
