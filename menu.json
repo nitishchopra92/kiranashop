@@ -5,9 +5,9 @@
     { "id": "cheeni", "name": "Cheeni (Sugar)", "aliases": ["cheeni", "chini", "sugar", "shakkar", "shakar", "चीनी", "शक्कर", "शुगर"], "price": 45, "halfPrice": 23, "unit": "kg" },
     { "id": "atta", "name": "Atta", "aliases": ["atta", "aata", "gehu atta", "gehun ka atta", "wheat flour", "आटा", "गेहूं का आटा", "गेहूं आटा"], "price": 42, "halfPrice": 21, "unit": "kg" },
     { "id": "chawal", "name": "Chawal (Rice)", "aliases": ["chawal", "chaval", "chawl", "rice", "basmati", "चावल", "राइस", "बासमती"], "price": 60, "halfPrice": 30, "unit": "kg" },
-    { "id": "toor-dal", "name": "Toor Dal", "aliases": ["toor dal", "arhar dal", "arhar", "tur dal", "tuar dal", "तूर दाल", "अरहर दाल", "अरहर", "तुअर दाल"], "price": 160, "halfPrice": 80, "unit": "kg" },
-    { "id": "moong-dal", "name": "Moong Dal", "aliases": ["moong dal", "moong", "mung dal", "moong ki dal", "green gram", "मूंग दाल", "मूंग", "मूंग की दाल"], "price": 120, "halfPrice": 60, "unit": "kg" },
-    { "id": "chana-dal", "name": "Chana Dal", "aliases": ["chana dal", "chana", "chane", "chane ki dal", "bengal gram", "चना दाल", "चना", "चने की दाल"], "price": 95, "halfPrice": 48, "unit": "kg" },
+    { "id": "toor-dal", "name": "Toor Dal", "aliases": ["toor dal", "arhar dal", "arhar", "tur dal", "tuar dal", "तूर दाल", "अरहर दाल", "अरहर", "तुअर दाल", "तूर दल", "अरहर दल", "तुअर दल"], "price": 160, "halfPrice": 80, "unit": "kg" },
+    { "id": "moong-dal", "name": "Moong Dal", "aliases": ["moong dal", "moong", "mung dal", "moong ki dal", "green gram", "मूंग दाल", "मूंग", "मूंग की दाल", "मूंग दल", "मूंग की दल"], "price": 120, "halfPrice": 60, "unit": "kg" },
+    { "id": "chana-dal", "name": "Chana Dal", "aliases": ["chana dal", "chana", "chane", "chane ki dal", "bengal gram", "चना दाल", "चना", "चने की दाल", "चना दल", "चने की दल"], "price": 95, "halfPrice": 48, "unit": "kg" },
     { "id": "besan", "name": "Besan", "aliases": ["besan", "beshan", "besan atta", "chane ka atta", "बेसन", "बेसन आटा", "चने का आटा"], "price": 90, "halfPrice": 45, "unit": "kg" },
     { "id": "suji", "name": "Suji", "aliases": ["suji", "sooji", "soji", "rava", "rawa", "semolina", "सूजी", "रवा"], "price": 55, "halfPrice": 28, "unit": "kg" },
     { "id": "poha", "name": "Poha", "aliases": ["poha", "pohe", "chiwda", "chura", "flattened rice", "पोहा", "चिवड़ा", "चूड़ा"], "price": 60, "halfPrice": 30, "unit": "kg" },
@@ -23,7 +23,7 @@
     { "id": "doodh", "name": "Doodh (Milk)", "aliases": ["doodh", "dudh", "dood", "milk", "दूध", "मिल्क"], "price": 56, "halfPrice": 28, "unit": "litre" },
     { "id": "ande", "name": "Ande (Egg)", "aliases": ["ande", "anda", "egg", "eggs", "अंडा", "अंडे"], "price": 7, "unit": "piece" },
     { "id": "bread", "name": "Bread", "aliases": ["bread", "bred", "double roti", "dabal roti", "ब्रेड", "डबल रोटी"], "price": 40, "unit": "packet" },
-    { "id": "aloo", "name": "Aloo", "aliases": ["aloo", "aalu", "alu", "potato", "आलू", "आलु"], "price": 30, "halfPrice": 15, "unit": "kg" },
+    { "id": "aloo", "name": "Aloo", "aliases": ["aloo", "aalu", "alu", "potato", "आलू", "आलु", "अल्लू"], "price": 30, "halfPrice": 15, "unit": "kg" },
     { "id": "pyaz", "name": "Pyaz", "aliases": ["pyaz", "pyaaz", "piyaz", "kanda", "onion", "प्याज", "प्याज़", "कांदा"], "price": 35, "halfPrice": 18, "unit": "kg" },
     { "id": "tamatar", "name": "Tamatar", "aliases": ["tamatar", "tamater", "timatar", "tomato", "टमाटर", "टोमेटो"], "price": 40, "halfPrice": 20, "unit": "kg" }
   ]
