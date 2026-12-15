@@ -129,6 +129,22 @@
     if (!res.lines.length && !res.unknown.length) toast('Kuch samajh nahi aaya, dobara bolo');
   }
 
+  // ek andaaze ka number: jitne items pakke match hue utna achha, jo samajh na aaye uski saza
+  function altScore(text) {
+    var res = Parser.parse(text, menu);
+    var s = 0;
+    res.lines.forEach(function (ln) { s += ln.score - (ln.warn ? 0.2 : 0); });
+    return s - res.unknown.length * 0.75;
+  }
+  function bestAlternative(result) {
+    var best = result[0].transcript, bestScore = altScore(best);
+    for (var k = 1; k < result.length; k++) {
+      var sc = altScore(result[k].transcript);
+      if (sc > bestScore + 0.01) { best = result[k].transcript; bestScore = sc; }
+    }
+    return best;
+  }
+
   function setupSpeech() {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     var mic = $('#micBtn');
@@ -151,7 +167,9 @@
     rec = new SR();
     rec.continuous = false;
     rec.interimResults = true;
-    rec.maxAlternatives = 1;
+    // browser ek ki jagah 5 andaaze deta hai ("cheeni" / "chini" / "Chennai"...);
+    // hum wo chunte hain jo menu se sabse achha match ho
+    rec.maxAlternatives = 5;
     rec.onstart = function () {
       listening = true; pending = ''; handled = false; lastError = '';
       mic.classList.add('on'); mic.innerHTML = MIC_ON;
@@ -181,7 +199,7 @@
       var interim = '', final = '';
       for (var i = e.resultIndex; i < e.results.length; i++) {
         var r = e.results[i];
-        if (r.isFinal) final += r[0].transcript + ' '; else interim += r[0].transcript;
+        if (r.isFinal) final += bestAlternative(r) + ' '; else interim += r[0].transcript;
       }
       if (final.trim()) { handled = true; pending = ''; handleText(final.trim()); }
       else if (interim.trim()) { pending = interim; $('#heard').textContent = interim; }
