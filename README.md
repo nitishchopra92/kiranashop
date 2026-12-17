@@ -3,6 +3,16 @@
 Kirana dukaan ke liye voice billing app. Dukaandaar bolta hai "1 kilo cheeni, 2 Maggi", items cart me aa jaate
 hain, total judta hai aur slip banti hai (print ya WhatsApp). Ek hi ID/password se login hota hai.
 
+## Voice ke do tareeke
+
+Bill page par "Browser voice" aur "Wispr Flow" ka switch hai. Jo chuno, wo us phone/computer par yaad rehta hai.
+
+- **Browser voice** (default): Chrome ki apni voice. Mic dabao, bolo, items jud jaate hain.
+- **Wispr Flow**: jinke paas Wispr Flow app hai. "Wispr Flow se bolo" dabane par cursor text box me jaata hai;
+  phir Wispr Flow se bolo (phone par Wispr keyboard, computer par Wispr ki key). Wispr Flow text likhta hai aur
+  likhna rukne ke 1.2 second baad items apne aap jud jaate hain. Website khud Wispr Flow chalu nahi kar sakti
+  aur na pata laga sakti hai ki wo installed hai, isliye ye switch haath se chunna padta hai.
+
 ## Is computer par chalana
 
 ```bash

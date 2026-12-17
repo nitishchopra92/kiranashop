@@ -12,6 +12,11 @@ import useToast, { Toast } from './useToast';
 import { CartIcon, MenuIcon, MicIcon, StopIcon, SearchIcon, XIcon } from './Icons';
 
 const HINT = 'Mic dabao aur bolo: "1 kilo cheeni, 2 Maggi, aadha kilo atta"';
+const WISPR_HINT = 'Wispr Flow chalu hai: "Bolo" dabao, phir Wispr Flow se bolo. Phone par Wispr keyboard chuno, ' +
+  'computer par Wispr ki key (jaise Fn) dabaye rakho. Bolna rukte hi items jud jayenge.';
+// is phone/computer par kaunsa voice tareeka chalega: 'google' (browser ka) ya 'wispr' (Wispr Flow app)
+const MODE_KEY = 'kirana_voice_mode_v1';
+const AUTO_ADD_MS = 1200;
 
 export default function BillApp() {
   const [menu, setMenu] = useState(null);
@@ -21,11 +26,13 @@ export default function BillApp() {
   const [search, setSearch] = useState('');
   const [typed, setTyped] = useState('');
   const [lang, setLang] = useState('hi-IN');
+  const [mode, setMode] = useState('google');
   const [bill, setBill] = useState(null);         // slip khuli ho to bill object
   const [phone, setPhone] = useState('');
   const [today, setToday] = useState(null);
   const [toastMsg, toast] = useToast();
   const loaded = useRef(false);
+  const typeRef = useRef(null);
   const menuRef = useRef(null);
   menuRef.current = menu;
 
@@ -37,6 +44,9 @@ export default function BillApp() {
     // menu se hata diye gaye items cart se bhi hatao
     setCart(Store.loadCart().filter(function (l) { return ids.has(l.id); }));
     setToday(Store.today());
+    let saved = null;
+    try { saved = window.localStorage.getItem(MODE_KEY); } catch (e) { /* ignore */ }
+    if (saved === 'wispr') { setMode('wispr'); setHeard({ text: WISPR_HINT }); }
     loaded.current = true;
     document.title = m.shop + ' - Bill';
   }, []);
@@ -114,12 +124,40 @@ export default function BillApp() {
   });
 
   useEffect(function () {
+    if (mode !== 'google') return;
     if (speech.status === 'unsupported') setHeard({ text: 'Is browser me voice nahi chalta. Chrome use karo, ya neeche likh ke jodo.' });
     if (speech.status === 'insecure') {
       setHeard({ text: 'Voice ke liye https link chahiye (ya isi computer par http://localhost). Abhi ka link: ' +
         window.location.origin + ' — is par mic nahi chalega. Neeche likh ke jod sakte ho.' });
     }
-  }, [speech.status]);
+  }, [speech.status, mode]);
+
+  function chooseMode(m) {
+    if (m === mode) return;
+    if (speech.listening) speech.toggle();
+    setMode(m);
+    try { window.localStorage.setItem(MODE_KEY, m); } catch (e) { /* ignore */ }
+    setHeard({ text: m === 'wispr' ? WISPR_HINT : HINT });
+  }
+
+  // Wispr Flow: "Bolo" dabane par text box me cursor, taaki Wispr wahin likhe
+  function startWispr() {
+    const el = typeRef.current;
+    if (!el) return;
+    el.focus();
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setHeard({ text: 'Ab Wispr Flow se bolo… (bolna rukte hi items jud jayenge)' });
+  }
+
+  // Wispr Flow ne text likh diya: thoda rukte hi apne aap jodo
+  useEffect(function () {
+    if (mode !== 'wispr' || !typed.trim()) return;
+    const t = setTimeout(function () {
+      handleText(typed.trim());
+      setTyped('');
+    }, AUTO_ADD_MS);
+    return function () { clearTimeout(t); };
+  }, [typed, mode, handleText]);
 
   function submitTyped(e) {
     e.preventDefault();
@@ -199,24 +237,43 @@ export default function BillApp() {
           <section className="card voice">
             <div className="card-head">
               <h2>Bolkar item jodo</h2>
-              <select value={lang} onChange={function (e) { setLang(e.target.value); }} aria-label="Bhasha">
-                <option value="hi-IN">हिंदी</option>
-                <option value="en-IN">English</option>
-              </select>
+              {mode === 'google' && (
+                <select value={lang} onChange={function (e) { setLang(e.target.value); }} aria-label="Bhasha">
+                  <option value="hi-IN">हिंदी</option>
+                  <option value="en-IN">English</option>
+                </select>
+              )}
             </div>
-            <button type="button" className={'mic' + (speech.listening ? ' on' : '')} onClick={speech.toggle} disabled={micDisabled}>
-              {speech.listening
-                ? <><StopIcon /><span>Sun raha hoon… (rokne ke liye dabao)</span></>
-                : <><MicIcon /><span>Dabao aur bolo</span></>}
-            </button>
+            <div className="seg" role="radiogroup" aria-label="Voice ka tareeka">
+              <button type="button" role="radio" aria-checked={mode === 'google'}
+                className={mode === 'google' ? 'active' : ''} onClick={function () { chooseMode('google'); }}>
+                Browser voice
+              </button>
+              <button type="button" role="radio" aria-checked={mode === 'wispr'}
+                className={mode === 'wispr' ? 'active' : ''} onClick={function () { chooseMode('wispr'); }}>
+                Wispr Flow
+              </button>
+            </div>
+            {mode === 'wispr' ? (
+              <button type="button" className="mic" onClick={startWispr}>
+                <MicIcon /><span>Wispr Flow se bolo</span>
+              </button>
+            ) : (
+              <button type="button" className={'mic' + (speech.listening ? ' on' : '')} onClick={speech.toggle} disabled={micDisabled}>
+                {speech.listening
+                  ? <><StopIcon /><span>Sun raha hoon… (rokne ke liye dabao)</span></>
+                  : <><MicIcon /><span>Dabao aur bolo</span></>}
+              </button>
+            )}
             <div className="heard">
               {heard.said != null
                 ? <>Suna: <b>{heard.said}</b>{heard.added.length ? <><br />Add hua: {heard.added.join(', ')}</> : null}</>
                 : heard.text}
             </div>
             <form className="type-form" autoComplete="off" onSubmit={submitTyped}>
-              <input value={typed} onChange={function (e) { setTyped(e.target.value); }}
-                placeholder="Ya likho: 1 kilo cheeni, 2 maggi" aria-label="Item likho" />
+              <input ref={typeRef} value={typed} onChange={function (e) { setTyped(e.target.value); }}
+                placeholder={mode === 'wispr' ? 'Yahan Wispr Flow likhega…' : 'Ya likho: 1 kilo cheeni, 2 maggi'}
+                aria-label="Item likho" />
               <button type="submit" className="primary">Jodo</button>
             </form>
             {unknown.length > 0 && (
