@@ -42,8 +42,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ## Vercel par deploy
 
 1. Code GitHub par daalo.
-2. Vercel par "New Project" se repo chuno. Agar ye app repo ke andar `kirana-next/` folder me hai to
-   **Root Directory** = `kirana-next` rakho.
+2. Vercel par "New Project" se repo chuno. Baaki settings jaisi hain waisi rehne do.
 3. **Settings → Environment Variables** me `LOGIN_ID`, `LOGIN_PASSWORD`, `AUTH_SECRET` daalo.
 4. Deploy. Vercel https link deta hai, isliye phone par mic bhi chalega.
 
